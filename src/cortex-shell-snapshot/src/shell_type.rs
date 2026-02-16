@@ -50,7 +50,9 @@ impl ShellType {
             "bash" => Some(ShellType::Bash),
             "sh" | "dash" | "ash" => Some(ShellType::Sh),
             "fish" => Some(ShellType::Fish),
-            "pwsh" | "powershell" | "powershell.exe" => Some(ShellType::PowerShell),
+            "pwsh" | "pwsh.exe" | "powershell" | "powershell.exe" => {
+                Some(ShellType::PowerShell)
+            }
             _ => None,
         }
     }
@@ -151,6 +153,7 @@ mod tests {
         assert_eq!(ShellType::from_name("zsh"), Some(ShellType::Zsh));
         assert_eq!(ShellType::from_name("BASH"), Some(ShellType::Bash));
         assert_eq!(ShellType::from_name("dash"), Some(ShellType::Sh));
+        assert_eq!(ShellType::from_name("pwsh.exe"), Some(ShellType::PowerShell));
     }
 
     #[test]
