@@ -301,7 +301,6 @@ impl TextWrapper {
     pub fn wrap(&self, text: &str) -> Vec<String> {
         let mut lines = Vec::new();
         let mut current_line = self.initial_indent.clone();
-        let mut first_line = true;
 
         for word in text.split_whitespace() {
             let space = if current_line.ends_with(' ') || current_line.is_empty() {
@@ -314,12 +313,7 @@ impl TextWrapper {
 
             if potential_len > self.max_width && !current_line.is_empty() {
                 lines.push(current_line);
-                current_line = if first_line {
-                    first_line = false;
-                    self.subsequent_indent.clone()
-                } else {
-                    self.subsequent_indent.clone()
-                };
+                current_line = self.subsequent_indent.clone();
                 current_line.push_str(word);
             } else {
                 current_line.push_str(space);
@@ -712,6 +706,22 @@ mod tests {
         assert!(lines.len() > 1);
         for line in &lines {
             assert!(line.len() <= 20);
+        }
+    }
+
+    #[test]
+    fn test_text_wrapper_uses_initial_and_subsequent_indent() {
+        let wrapper = TextWrapper::new(10)
+            .initial_indent("> ")
+            .subsequent_indent("  ");
+        let lines = wrapper.wrap("alpha beta gamma");
+
+        assert!(!lines.is_empty());
+        assert!(lines[0].starts_with("> "));
+        if lines.len() > 1 {
+            for line in lines.iter().skip(1) {
+                assert!(line.starts_with("  "));
+            }
         }
     }
 
